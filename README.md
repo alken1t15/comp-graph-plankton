@@ -94,7 +94,7 @@ python -m scripts.predict_image artifacts/image_forest/random_forest.joblib data
 `data/raw/test/<снимок>.jpg`. Распакуйте также `sampleSubmission.csv.zip`.
 
 ```powershell
-python -m scripts.run_experiment data/raw data/downloads/sampleSubmission.csv artifacts/kaggle
+python -m scripts.run_experiment data/raw data/downloads/sampleSubmission.csv artifacts/kaggle --archives data/downloads
 ```
 
 Команда сохраняет манифест, признаки, сравнение моделей на validation, модель и CSV.

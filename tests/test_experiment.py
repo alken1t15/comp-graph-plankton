@@ -2,7 +2,9 @@ import csv
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from zipfile import ZipFile
 
+from scripts.extract_features import export_features
 from scripts.make_fixture import make_fixture
 from scripts.run_experiment import run
 
@@ -23,3 +25,10 @@ class ExperimentTest(unittest.TestCase):
                 splits = {Path(row["path"]).name: row["split"] for row in csv.DictReader(file)}
             self.assertEqual(splits[duplicate.name], splits[original.name])
             self.assertTrue((output / "forest/random_forest.joblib").is_file())
+            for split in ("train", "test"):
+                with ZipFile(fixture / f"{split}.zip", "w") as archive:
+                    for path in (fixture / "raw" / split).rglob("*.jpg"):
+                        archive.write(path, path.relative_to(fixture / "raw").as_posix())
+            archive_features = output / "archive_features.csv"
+            export_features(output / "manifest.csv", fixture / "raw", archive_features, fixture)
+            self.assertEqual(archive_features.read_bytes(), (output / "features.csv").read_bytes())

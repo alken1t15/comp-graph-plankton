@@ -1,6 +1,8 @@
 import argparse
+from contextlib import ExitStack
 import csv
 from pathlib import Path
+from zipfile import ZipFile
 
 import numpy as np
 from PIL import Image, ImageOps
@@ -40,19 +42,29 @@ def extract_features(source) -> list[float]:
     ]
 
 
-def export_features(manifest: Path, raw: Path, output: Path) -> None:
+def export_features(manifest: Path, raw: Path, output: Path, archives: Path | None = None) -> None:
     raw = raw.resolve()
     with manifest.open(newline="", encoding="utf-8-sig") as file:
         records = list(csv.DictReader(file))
     output.parent.mkdir(parents=True, exist_ok=True)
-    with output.open("w", newline="", encoding="utf-8") as file:
+    with ExitStack() as stack:
+        zip_sources = {
+            split: stack.enter_context(ZipFile(archives / f"{split}.zip"))
+            for split in ("train", "test")
+        } if archives is not None else {}
+        file = stack.enter_context(output.open("w", newline="", encoding="utf-8"))
         writer = csv.writer(file)
         writer.writerow(("image_id", *FEATURE_NAMES))
         for row in records:
-            source = (raw / row["path"]).resolve()
-            if not source.is_relative_to(raw):
-                raise ValueError(f"{row['image_id']}: image path escapes the raw directory")
-            values = extract_features(source)
+            if zip_sources:
+                split = "test" if row["split"] == "kaggle_test" else "train"
+                with zip_sources[split].open(row["path"]) as source:
+                    values = extract_features(source)
+            else:
+                source = (raw / row["path"]).resolve()
+                if not source.is_relative_to(raw):
+                    raise ValueError(f"{row['image_id']}: image path escapes the raw directory")
+                values = extract_features(source)
             writer.writerow([row["image_id"], *("" if np.isnan(value) else value for value in values)])
 
 
@@ -61,7 +73,8 @@ if __name__ == "__main__":
     parser.add_argument("manifest", type=Path)
     parser.add_argument("raw", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--archives", type=Path, help="Read JPEGs directly from train.zip and test.zip")
     args = parser.parse_args()
     if args.manifest.resolve() == args.output.resolve():
         parser.error("Output must differ from the manifest")
-    export_features(args.manifest, args.raw, args.output)
+    export_features(args.manifest, args.raw, args.output, args.archives)
