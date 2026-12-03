@@ -109,3 +109,15 @@ python -m scripts.run_experiment data/raw data/downloads/sampleSubmission.csv ar
 $env:PLANKTON_MODEL = "artifacts/kaggle/forest/random_forest.joblib"
 python -m streamlit run app.py
 ```
+
+### Сравнение групп признаков и разбор ошибок
+
+```powershell
+python -m scripts.diagnose_model artifacts/kaggle/manifest.csv artifacts/kaggle/features.csv artifacts/kaggle/forest/random_forest.joblib artifacts/kaggle/diagnostics
+```
+
+Команда сравнивает форму, яркость с локальной текстурой и полный набор. Для
+разведочного сравнения используется первый стратифицированный групповой fold
+внутри train. Одинаковые строки признаков держатся вместе. Результат одного
+fold используется для разведки. Отдельно сохраняется таблица ошибок уже
+обученной модели на validation. Holdout не читается для оценки.
