@@ -1,6 +1,7 @@
 import argparse
 import csv
 import json
+from itertools import batched
 from pathlib import Path
 
 import joblib
@@ -48,16 +49,17 @@ def train_and_export(manifest: Path, features: Path, sample: Path, output: Path,
     file_names = [Path(row["path"]).name for row in test]
     if len(file_names) != len(competition_rows) or set(file_names) != competition_rows.keys():
         raise ValueError("Competition images must match the sample")
-    probability_rows = model.predict_proba([vectors[row["image_id"]] for row in test])
-    by_image = dict(zip(file_names, probability_rows, strict=True))
+    ids_by_image = dict(zip(file_names, (row["image_id"] for row in test), strict=True))
     class_indices = {label: index for index, label in enumerate(model.classes_)}
     output.mkdir(parents=True, exist_ok=True)
     submission = output / "submission.csv"
     with submission.open("w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
         writer.writerow(header)
-        for image in competition_rows:
-            writer.writerow([image, *(by_image[image][class_indices[label]] for label in header[1:])])
+        for images in batched(competition_rows, 1024):
+            probability_rows = model.predict_proba([vectors[ids_by_image[image]] for image in images])
+            for image, probabilities in zip(images, probability_rows, strict=True):
+                writer.writerow([image, *(probabilities[class_indices[label]] for label in header[1:])])
     count = validate_submission(sample, submission)
     joblib.dump({"model": model, "features": names, "seed": seed}, output / "random_forest.joblib")
     report = {"seed": seed, "train_images": len(train), "validation_log_loss": score, "submission_images": count}
