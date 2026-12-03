@@ -24,6 +24,25 @@ class FixtureTest(unittest.TestCase):
                 )
             kaggle_rows = [row for row in rows if row["split"] == "kaggle_test"]
             self.assertEqual([row["label"] for row in kaggle_rows], [""])
+            with (output / "features.csv").open(newline="", encoding="utf-8") as file:
+                features = list(csv.DictReader(file))
+            self.assertEqual(
+                [row["image_id"] for row in features],
+                [row["image_id"] for row in rows],
+            )
+            for row in features:
+                self.assertGreater(float(row["fixture_aspect_ratio"]), 0)
+                self.assertGreater(float(row["fixture_gray_level"]), 0)
+            with (output / "sampleSubmission.csv").open(newline="", encoding="utf-8") as file:
+                reader = csv.DictReader(file)
+                self.assertEqual(reader.fieldnames, ["image", "elongated", "round"])
+                submission = list(reader)
+            self.assertEqual(
+                [row["image"] for row in submission],
+                [Path(row["path"]).name for row in kaggle_rows],
+            )
+            for row in submission:
+                self.assertAlmostEqual(float(row["elongated"]) + float(row["round"]), 1.0)
             for row in rows:
                 with Image.open(output / "raw" / row["path"]) as image:
                     self.assertEqual((image.mode, image.size), ("L", (48, 48)))
