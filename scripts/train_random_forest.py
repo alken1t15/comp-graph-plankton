@@ -36,7 +36,7 @@ def train_and_export(manifest: Path, features: Path, sample: Path, output: Path,
     if set(labels) != set(header[1:]) or not validation:
         raise ValueError("Training must cover every class and validation must be nonempty")
 
-    model = RandomForestClassifier(n_estimators=100, random_state=seed)
+    model = RandomForestClassifier(n_estimators=100, max_leaf_nodes=1024, random_state=seed)
     model.fit([vectors[row["image_id"]] for row in train], labels)
     validation_probabilities = model.predict_proba([vectors[row["image_id"]] for row in validation])
     score = log_loss(
@@ -62,7 +62,14 @@ def train_and_export(manifest: Path, features: Path, sample: Path, output: Path,
                 writer.writerow([image, *(probabilities[class_indices[label]] for label in header[1:])])
     count = validate_submission(sample, submission)
     joblib.dump({"model": model, "features": names, "seed": seed}, output / "random_forest.joblib")
-    report = {"seed": seed, "train_images": len(train), "validation_log_loss": score, "submission_images": count}
+    report = {
+        "seed": seed,
+        "n_estimators": model.n_estimators,
+        "max_leaf_nodes": model.max_leaf_nodes,
+        "train_images": len(train),
+        "validation_log_loss": score,
+        "submission_images": count,
+    }
     (output / "metrics.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
 
