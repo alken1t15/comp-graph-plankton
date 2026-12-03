@@ -16,3 +16,6 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: python scripts/make_fixture.py data/fixture
       - run: python -m scripts.train_random_forest data/fixture/manifest.csv data/fixture/features.csv data/fixture/sampleSubmission.csv artifacts/forest
+      - run: python -m scripts.extract_features data/fixture/manifest.csv data/fixture/raw artifacts/image_features.csv
+      - run: python -m scripts.train_random_forest data/fixture/manifest.csv artifacts/image_features.csv data/fixture/sampleSubmission.csv artifacts/image_forest
+      - run: python -m scripts.predict_image artifacts/image_forest/random_forest.joblib data/fixture/raw/test/competition_001.jpg
