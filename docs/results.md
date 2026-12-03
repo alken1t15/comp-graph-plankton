@@ -52,9 +52,19 @@ chaetognath — с 69,8% до 76,9%. Интервалы и эффект след
 
 Holdout содержит 4 545 снимков по всем 121 классам. До расчёта был сохранён
 SHA-256 модели `090c7f5f373cc4e3d802af958bd6d0cc3c1933751de29e1354ad27f4f6551024`.
-Локальный прогноз экспортирован на 130 400 конкурсных снимков и прошёл проверку
-формата. Результат отправки в [лидерборде Kaggle](https://www.kaggle.com/competitions/datasciencebowl/leaderboard)
-пока не получен. Показатели выше рассчитаны на локальных размеченных выборках. Для исторического контекста участник Yuming Kuang сообщил log loss 0,772707 для ансамбля CNN на конкурсном тесте. Сопоставление на одной выборке возможно после конкурсной оценки нашего CSV. [Отчёт участника](https://cs231n.stanford.edu/reports/2015/pdfs/ymkuang_project.pdf)
+
+## Результат Kaggle
+
+Архив с прогнозами для 130 400 снимков принят как поздняя отправка.
+Kaggle показал статус **Complete (after deadline)**.
+
+| Выборка Kaggle | Log loss ↓ |
+|---|---:|
+| Public | 2,57353 |
+| Private | 2,58760 |
+
+На той же Private-выборке историческое первое место, команда Deep Sea, получило
+0,56597. Отставание нашей модели — 2,02163 log loss. Локальный holdout относится к отдельным размеченным снимкам. [Отправки Kaggle](https://www.kaggle.com/competitions/datasciencebowl/submissions) · [Private leaderboard](https://www.kaggle.com/competitions/datasciencebowl/leaderboard?tab=private)
 
 ## Воспроизведение
 
