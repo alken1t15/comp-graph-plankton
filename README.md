@@ -29,3 +29,5 @@ TL может назначить планового исполнителя че�
 Установить зависимости командой `python -m pip install -r requirements.txt`.
 Затем выполнить `python scripts/make_fixture.py data/fixture` и `python -m unittest discover -s tests -v`.
 Форматы обмена между модулями описаны в [контракте](docs/contracts.md).
+
+[Порядок интеграции и состав отчёта](docs/integration.md) · [Черновик согласования с преподавателем](docs/teacher-draft.md)
