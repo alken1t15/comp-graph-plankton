@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 235" font-family="sans-serif">
+<rect width="690" height="235" fill="white"/>
+<text x="20" y="28" font-size="18">Feature contribution on validation</text>
+<path d="M 214.16666666666666 52 V 170" stroke="#667085" stroke-dasharray="4 4"/>
+<text x="214.16666666666666" y="190" font-size="13" text-anchor="middle">0</text>
+<text x="20" y="91" font-size="15">Oithona</text>
+<path d="M 219.467046782779 86 H 284.43825758043704" stroke="#176b75" stroke-width="3"/>
+<circle cx="251.96537692958805" cy="86" r="6" fill="#176b75"/>
+<text x="20" y="110" font-size="12">+0.052 [+0.007, +0.097]</text>
+<text x="20" y="150" font-size="15">Chaetognath</text>
+<path d="M 267.6519945084472 145 H 605.8333333333333" stroke="#176b75" stroke-width="3"/>
+<circle cx="413.35062640861634" cy="145" r="6" fill="#176b75"/>
+<text x="20" y="169" font-size="12">+0.275 [+0.074, +0.541]</text>
+<text x="20" y="217" font-size="13">Baseline log loss minus expanded log loss (95% paired bootstrap interval)</text>
+</svg>
