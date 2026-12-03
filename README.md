@@ -67,3 +67,16 @@ python -m scripts.train_random_forest data/fixture/manifest.csv data/fixture/fea
 Команда сохраняет метрики validation, модель с порядком признаков и проверенный
 конкурсный CSV. Для сравнения с прогнозом по частотам используйте один манифест.
 Загружайте только сохранённые вами артефакты joblib.
+
+### Прогон от JPEG до вероятностей
+
+```powershell
+python scripts/make_fixture.py data/fixture
+python -m scripts.extract_features data/fixture/manifest.csv data/fixture/raw artifacts/image_features.csv
+python -m scripts.train_random_forest data/fixture/manifest.csv artifacts/image_features.csv data/fixture/sampleSubmission.csv artifacts/image_forest
+python -m scripts.predict_image artifacts/image_forest/random_forest.joblib data/fixture/raw/test/competition_001.jpg
+```
+
+Первая версия выделения использует порог по яркости для тёмного объекта на светлом фоне.
+Порог и набор признаков предстоит проверить на настоящих данных. Пакетное извлечение
+и одиночный прогноз используют одну функцию.
