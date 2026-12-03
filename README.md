@@ -133,3 +133,15 @@ python -m scripts.evaluate_holdout artifacts/kaggle/manifest.csv artifacts/kaggl
 ```
 
 Команда сохраняет log loss, accuracy, macro-F1 и SHA-256 файлов исходного прогона.
+
+### Сравнение выделения объекта
+
+```powershell
+python -m scripts.compare_masks artifacts/kaggle/manifest.csv data/downloads/train.zip artifacts/kaggle/mask-comparison
+```
+
+Команда сравнивает текущий порог с порогом Отсу, который вычисляется отдельно для
+каждого снимка. Обе модели используют одни изображения, пять признаков и один
+внутренний fold из train. Сохраняются метрики, парный интервал для разницы log loss
+и иллюстрации с наибольшим расхождением масок. Интервал оценивает неопределённость
+на этом fold при зафиксированных обученных моделях.
