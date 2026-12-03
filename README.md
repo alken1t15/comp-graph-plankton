@@ -57,3 +57,13 @@ python -m scripts.prior_baseline data/fixture/manifest.csv data/fixture/sampleSu
 Команда оценивает частоты классов на train, печатает log loss на validation
 и проверяет сохранённый CSV. На фикстуре ожидается log loss около 0.6931.
 Сравнение моделей на реальных данных фиксируйте отдельно.
+
+### Random Forest на таблице признаков
+
+```powershell
+python -m scripts.train_random_forest data/fixture/manifest.csv data/fixture/features.csv data/fixture/sampleSubmission.csv artifacts/forest
+```
+
+Команда сохраняет метрики validation, модель с порядком признаков и проверенный
+конкурсный CSV. Для сравнения с прогнозом по частотам используйте один манифест.
+Загружайте только сохранённые вами артефакты joblib.
