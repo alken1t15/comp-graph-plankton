@@ -19,3 +19,23 @@ jobs:
       - run: python -m scripts.extract_features data/fixture/manifest.csv data/fixture/raw artifacts/image_features.csv
       - run: python -m scripts.train_random_forest data/fixture/manifest.csv artifacts/image_features.csv data/fixture/sampleSubmission.csv artifacts/image_forest
       - run: python -m scripts.predict_image artifacts/image_forest/random_forest.joblib data/fixture/raw/test/competition_001.jpg
+      - run: |
+          python - <<'PY'
+          import math
+          from pathlib import Path
+          from streamlit.testing.v1 import AppTest
+          from scripts.predict_image import predict_image
+
+          app = AppTest.from_file("app.py").run()
+          assert not app.exception and not app.error
+          app.button[0].click().run()
+          assert not app.exception and not app.error
+          expected = predict_image(
+              Path("artifacts/image_forest/random_forest.joblib"),
+              Path("data/fixture/raw/test/competition_001.jpg"),
+          )
+          table = app.dataframe[0].value
+          assert set(table["Класс"]) == expected.keys()
+          for name, percent in zip(table["Класс"], table["Вероятность, %"], strict=True):
+              assert math.isclose(percent, 100 * expected[name])
+          PY
