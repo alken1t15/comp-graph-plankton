@@ -80,7 +80,7 @@ def build_manifest(raw: Path, sample: Path, manifest: Path, seed: int) -> dict:
     }
 
 
-def run(raw: Path, sample: Path, output: Path, seed: int) -> dict:
+def run(raw: Path, sample: Path, output: Path, seed: int, archives: Path | None = None) -> dict:
     manifest = output / "manifest.csv"
     features = output / "features.csv"
     reserved = (manifest, features, output / "comparison.json", output / "prior/submission.csv", output / "forest/submission.csv")
@@ -88,7 +88,7 @@ def run(raw: Path, sample: Path, output: Path, seed: int) -> dict:
     if any(path.resolve().is_relative_to(raw) or path.resolve() == sample.resolve() for path in reserved):
         raise ValueError("Output must be separate from the source images and sample")
     audit = build_manifest(raw, sample, manifest, seed)
-    export_features(manifest, raw, features)
+    export_features(manifest, raw, features, archives)
     prior = run_baseline(manifest, sample, output / "prior/submission.csv")
     forest = train_and_export(manifest, features, sample, output / "forest", seed)
     report = {"audit": audit, "prior": prior, "random_forest": forest}
@@ -102,5 +102,6 @@ if __name__ == "__main__":
     parser.add_argument("sample", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--archives", type=Path, help="Read features directly from the competition ZIP files")
     args = parser.parse_args()
-    print(json.dumps(run(args.raw, args.sample, args.output, args.seed), indent=2))
+    print(json.dumps(run(args.raw, args.sample, args.output, args.seed, args.archives), indent=2))
