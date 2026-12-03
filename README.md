@@ -87,3 +87,25 @@ python -m scripts.predict_image artifacts/image_forest/random_forest.joblib data
 `python -m streamlit run app.py`. Можно загрузить JPEG/PNG или открыть встроенный
 синтетический пример. Для обученной на Kaggle модели перед запуском укажите путь
 к её локальному файлу `random_forest.joblib` в переменной `PLANKTON_MODEL`.
+
+### Полный прогон на данных Kaggle
+
+Распакуйте архивы так, чтобы получились `data/raw/train/<класс>/<снимок>.jpg` и
+`data/raw/test/<снимок>.jpg`. Распакуйте также `sampleSubmission.csv.zip`.
+
+```powershell
+python -m scripts.run_experiment data/raw data/downloads/sampleSubmission.csv artifacts/kaggle
+```
+
+Команда сохраняет манифест, признаки, сравнение моделей на validation, модель и CSV.
+Точные совпадения декодированных серых изображений внутри размеченной части
+попадают в одну выборку. Группы с конфликтующими метками исключаются и учитываются
+в отчёте. Holdout резервируется отдельно. При отсутствии метаданных съёмки такая
+схема не исключает сходство между соседними кадрами.
+
+Чтобы открыть модель этого прогона в интерфейсе:
+
+```powershell
+$env:PLANKTON_MODEL = "artifacts/kaggle/forest/random_forest.joblib"
+python -m streamlit run app.py
+```
