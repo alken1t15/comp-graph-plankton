@@ -17,12 +17,23 @@ FEATURE_NAMES = (
 )
 
 
-def extract_features(source) -> list[float]:
+def read_gray(source) -> np.ndarray:
     with Image.open(source) as image:
-        gray = np.asarray(ImageOps.grayscale(ImageOps.exif_transpose(image)), dtype=float)
+        return np.asarray(ImageOps.grayscale(ImageOps.exif_transpose(image)), dtype=np.uint8)
 
+
+def percentile_mask(gray: np.ndarray) -> np.ndarray:
     # Provisional threshold for dark objects on a bright background.
-    mask = gray <= 0.8 * np.percentile(gray, 90)
+    return gray <= 0.8 * np.percentile(gray, 90)
+
+
+def extract_features(source) -> list[float]:
+    gray = read_gray(source)
+    return measure_mask(gray, percentile_mask(gray))
+
+
+def measure_mask(gray: np.ndarray, mask: np.ndarray) -> list[float]:
+    gray = gray.astype(float)
     rows, columns = np.nonzero(mask)
     if not rows.size:
         return [0.0, float("nan"), float("nan"), float("nan"), float("nan")]
