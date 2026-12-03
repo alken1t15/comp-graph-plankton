@@ -147,3 +147,5 @@ python -m scripts.compare_masks artifacts/kaggle/manifest.csv data/downloads/tra
 на этом fold при зафиксированных обученных моделях.
 
 [Результаты исследования и итоговая оценка](docs/results.md).
+
+[Таблица 12 разведочных проверок и команды воспроизведения](docs/research-checks.md).
