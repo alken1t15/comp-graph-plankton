@@ -121,3 +121,15 @@ python -m scripts.diagnose_model artifacts/kaggle/manifest.csv artifacts/kaggle/
 внутри train. Одинаковые строки признаков держатся вместе. Результат одного
 fold используется для разведки. Отдельно сохраняется таблица ошибок уже
 обученной модели на validation. Holdout не читается для оценки.
+
+### Итоговая проверка зафиксированной модели
+
+Порядок уточнения гипотез описан в [протоколе пар](docs/pair-protocol.md).
+Для итоговой оценки сначала зафиксируйте SHA-256 выбранной модели. Затем передайте
+записанный хеш в переменной `$frozenModelHash` вместе с тремя артефактами:
+
+```powershell
+python -m scripts.evaluate_holdout artifacts/kaggle/manifest.csv artifacts/kaggle/features.csv artifacts/kaggle/forest/random_forest.joblib $frozenModelHash artifacts/kaggle/holdout.json
+```
+
+Команда сохраняет log loss, accuracy, macro-F1 и SHA-256 файлов исходного прогона.
