@@ -181,6 +181,16 @@ python -m scripts.fast_app artifacts/kaggle/forest/random_forest.npz
 и ненулевые вероятности листьев. Его можно также указать в `PLANKTON_MODEL`
 для Streamlit или передать в `scripts.predict_image`.
 
+### Кандидат со сглаживанием вероятностей
+
+```powershell
+python -m scripts.tune_smoothing artifacts/kaggle/manifest.csv artifacts/kaggle/features.csv artifacts/kaggle/forest/random_forest.joblib artifacts/kaggle/forest/random_forest.npz artifacts/kaggle/smoothing
+python -m scripts.fast_app artifacts/kaggle/smoothing/random_forest_smoothed.npz --port 8506
+```
+
+Первая команда подбирает вес частот внутри train и сохраняет отдельный артефакт,
+если log loss снижается на validation. Исходная модель остаётся доступной.
+
 ### Эксперимент с CNN
 
 На машине с CUDA установите PyTorch. Для Windows и CUDA 12.8 использовалась команда:
