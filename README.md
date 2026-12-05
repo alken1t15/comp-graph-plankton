@@ -180,3 +180,40 @@ python -m scripts.fast_app artifacts/kaggle/forest/random_forest.npz
 изображение и вероятности всех классов. Компактный файл хранит те же деревья
 и ненулевые вероятности листьев. Его можно также указать в `PLANKTON_MODEL`
 для Streamlit или передать в `scripts.predict_image`.
+
+### Эксперимент с CNN
+
+На машине с CUDA установите PyTorch. Для Windows и CUDA 12.8 использовалась команда:
+
+```powershell
+python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cu128
+python -m scripts.train_cnn artifacts/kaggle/manifest.csv data/downloads/train.zip artifacts/kaggle/cnn
+```
+
+Обучение использует только классы и изображения из train. Контрольная метрика
+считается на validation с усреднением вероятностей четырёх поворотов.
+Лучшая версия записывается в `best.pt`. Для продолжения того же запуска
+повторите команду с `--resume`. История метрик хранится в `history.json`.
+
+Проверка отдельного кандидата на CPU:
+
+```powershell
+python -m pip install onnx onnxruntime
+python -m scripts.cnn_onnx artifacts/kaggle/cnn/best.pt artifacts/kaggle/cnn/final.onnx
+python -m scripts.fast_app artifacts/kaggle/cnn/final.onnx --port 8507
+```
+
+Сформировать конкурсный CSV выбранного CNN-чекпойнта:
+
+```powershell
+python -m scripts.export_cnn_submission artifacts/kaggle/cnn/best.pt data/downloads/test.zip data/downloads/sampleSubmission.csv artifacts/kaggle/cnn/submission.csv
+```
+
+Команда сохраняет порядок классов из образца Kaggle и проверяет готовый CSV.
+
+Для проверки выбранного ONNX-файла на отложенных данных:
+
+```powershell
+python -m scripts.evaluate_cnn artifacts/kaggle/cnn/final.onnx artifacts/kaggle/manifest.csv data/downloads/train.zip
+python -m scripts.evaluate_cnn artifacts/kaggle/cnn/final.onnx artifacts/kaggle/manifest.csv data/downloads/train.zip --split holdout
+```

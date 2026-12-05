@@ -6,6 +6,10 @@ from scripts.extract_features import FEATURE_NAMES, extract_features
 
 
 def load_model(model_path: Path):
+    if model_path.suffix.lower() == ".onnx":
+        from scripts.cnn_onnx import OnnxPlankton
+
+        return OnnxPlankton(model_path)
     if model_path.suffix.lower() == ".npz":
         from scripts.compact_forest import CompactForest
 
@@ -19,6 +23,8 @@ def load_model(model_path: Path):
 
 
 def predict_with_model(model, source) -> dict[str, float]:
+    if hasattr(model, "predict_source"):
+        return model.predict_source(source)
     probabilities = model.predict_proba([extract_features(source)])[0]
     return {str(label): float(value) for label, value in zip(model.classes_, probabilities, strict=True)}
 
