@@ -227,3 +227,14 @@ python -m scripts.export_cnn_submission artifacts/kaggle/cnn/best.pt data/downlo
 python -m scripts.evaluate_cnn artifacts/kaggle/cnn/final.onnx artifacts/kaggle/manifest.csv data/downloads/train.zip
 python -m scripts.evaluate_cnn artifacts/kaggle/cnn/final.onnx artifacts/kaggle/manifest.csv data/downloads/train.zip --split holdout
 ```
+
+Сравнение четырёх и восьми преобразований с температурной калибровкой:
+
+```powershell
+python -m scripts.tune_cnn_inference artifacts/kaggle/cnn/final.onnx artifacts/kaggle/manifest.csv data/downloads/train.zip artifacts/kaggle/cnn/inference-tuning
+```
+
+Команда сохраняет две конфигурации ONNX, сохраняя исходный файл.
+Температура подбирается на одной части validation и проверяется на другой.
+Для запуска выбранного кандидата можно передать полученный ONNX в
+`scripts.fast_app`.
