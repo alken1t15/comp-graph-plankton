@@ -2,12 +2,16 @@ import argparse
 import json
 from pathlib import Path
 
-import joblib
-
 from scripts.extract_features import FEATURE_NAMES, extract_features
 
 
 def load_model(model_path: Path):
+    if model_path.suffix.lower() == ".npz":
+        from scripts.compact_forest import CompactForest
+
+        return CompactForest(model_path)
+    import joblib
+
     artifact = joblib.load(model_path)
     if artifact["features"] != list(FEATURE_NAMES):
         raise ValueError("The model was trained with a different feature schema")

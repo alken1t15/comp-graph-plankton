@@ -166,3 +166,17 @@ python -m scripts.compare_masks artifacts/kaggle/manifest.csv data/downloads/tra
 [Таблица 12 разведочных проверок и команды воспроизведения](docs/research-checks.md).
 
 [Сценарий защиты и комплект материалов](docs/demo.md).
+
+### Быстрый локальный интерфейс
+
+Преобразуйте существующую модель и запустите приложение:
+
+```powershell
+python -m scripts.compact_forest artifacts/kaggle/forest/random_forest.joblib artifacts/kaggle/forest/random_forest.npz
+python -m scripts.fast_app artifacts/kaggle/forest/random_forest.npz
+```
+
+Откройте http://127.0.0.1:8505 и выберите JPEG или PNG. Приложение показывает
+изображение и вероятности всех классов. Компактный файл хранит те же деревья
+и ненулевые вероятности листьев. Его можно также указать в `PLANKTON_MODEL`
+для Streamlit или передать в `scripts.predict_image`.

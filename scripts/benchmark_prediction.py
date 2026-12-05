@@ -66,7 +66,7 @@ def benchmark(model_path: Path, images: list[Path], requests: int, classes: int)
     getvalue = UploadedFile.getvalue
     predict_with_model = prediction.predict_with_model
     extract_features = prediction.extract_features
-    load = prediction.joblib.load
+    load = prediction.load_model
     dataframe = st.dataframe
 
     def receive(file):
@@ -88,11 +88,10 @@ def benchmark(model_path: Path, images: list[Path], requests: int, classes: int)
 
     def load_model(*args, **kwargs):
         started = perf_counter_ns()
-        artifact = load(*args, **kwargs)
+        model = load(*args, **kwargs)
         if active is not None:
             active.model_load_ns += perf_counter_ns() - started
             active.model_loads += 1
-        model = artifact["model"]
         predict_proba = WeakMethod(model.predict_proba)
 
         def measure_probabilities(*args, **kwargs):
@@ -104,7 +103,7 @@ def benchmark(model_path: Path, images: list[Path], requests: int, classes: int)
             return values
 
         model.predict_proba = measure_probabilities
-        return artifact
+        return model
 
     def render(*args, **kwargs):
         table = dataframe(*args, **kwargs)
@@ -117,7 +116,7 @@ def benchmark(model_path: Path, images: list[Path], requests: int, classes: int)
         patch.object(UploadedFile, "getvalue", receive),
         patch.object(prediction, "predict_with_model", predict_with_preview_timing),
         patch.object(prediction, "extract_features", measure_features),
-        patch.object(prediction.joblib, "load", load_model),
+        patch.object(prediction, "load_model", load_model),
         patch.object(st, "dataframe", render),
     ):
         st.cache_resource.clear()

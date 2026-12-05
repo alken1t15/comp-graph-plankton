@@ -39,3 +39,13 @@ jobs:
           for name, percent in zip(table["Класс"], table["Вероятность, %"], strict=True):
               assert math.isclose(percent, 100 * expected[name])
           PY
+      - run: python -m scripts.compact_forest artifacts/image_forest/random_forest.joblib artifacts/image_forest/random_forest.npz
+      - run: |
+          python - <<'PY'
+          from pathlib import Path
+          from scripts.predict_image import predict_image
+
+          image = Path("data/fixture/raw/test/competition_001.jpg")
+          model = Path("artifacts/image_forest/random_forest.joblib")
+          assert predict_image(model, image) == predict_image(model.with_suffix(".npz"), image)
+          PY
