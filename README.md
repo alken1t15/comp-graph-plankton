@@ -110,6 +110,21 @@ $env:PLANKTON_MODEL = "artifacts/kaggle/forest/random_forest.joblib"
 python -m streamlit run app.py
 ```
 
+### Замер задержки прогноза
+
+После полного прогона укажите модель и несколько конкурсных JPEG:
+
+```bash
+python -m scripts.benchmark_prediction artifacts/kaggle/forest/random_forest.joblib artifacts/performance/before.json data/raw/test/1.jpg data/raw/test/10.jpg data/raw/test/100.jpg
+```
+
+Скрипт каждый раз запускает новую сессию Streamlit через AppTest. Он измеряет
+серверный путь от получения байтов загруженного JPEG до готовности таблицы
+`st.dataframe`. В отчёте отдельно записаны время запуска сессии, первый прогноз
+и 30 последовательных запросов. Для повторных запросов сохраняются сырые замеры,
+p50 и p95 по этапам, а также число фактических загрузок модели. Для сравнения
+до и после используйте ту же машину, модель и JPEG в том же порядке.
+
 ### Сравнение групп признаков и разбор ошибок
 
 ```powershell
