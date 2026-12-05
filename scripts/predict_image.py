@@ -2,18 +2,29 @@ import argparse
 import json
 from pathlib import Path
 
-import joblib
-
 from scripts.extract_features import FEATURE_NAMES, extract_features
 
 
-def predict_image(model_path: Path, source) -> dict[str, float]:
+def load_model(model_path: Path):
+    if model_path.suffix.lower() == ".npz":
+        from scripts.compact_forest import CompactForest
+
+        return CompactForest(model_path)
+    import joblib
+
     artifact = joblib.load(model_path)
     if artifact["features"] != list(FEATURE_NAMES):
         raise ValueError("The model was trained with a different feature schema")
-    model = artifact["model"]
+    return artifact["model"]
+
+
+def predict_with_model(model, source) -> dict[str, float]:
     probabilities = model.predict_proba([extract_features(source)])[0]
     return {str(label): float(value) for label, value in zip(model.classes_, probabilities, strict=True)}
+
+
+def predict_image(model_path: Path, source) -> dict[str, float]:
+    return predict_with_model(load_model(model_path), source)
 
 
 if __name__ == "__main__":

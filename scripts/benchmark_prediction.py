@@ -64,9 +64,9 @@ def benchmark(model_path: Path, images: list[Path], requests: int, classes: int)
     original_model = model_version(model_path)
     active = None
     getvalue = UploadedFile.getvalue
-    predict_image = prediction.predict_image
+    predict_with_model = prediction.predict_with_model
     extract_features = prediction.extract_features
-    load = prediction.joblib.load
+    load = prediction.load_model
     dataframe = st.dataframe
 
     def receive(file):
@@ -77,7 +77,7 @@ def benchmark(model_path: Path, images: list[Path], requests: int, classes: int)
     def predict_with_preview_timing(*args, **kwargs):
         if active is not None and active.received_ns:
             active.decode_features_ns += perf_counter_ns() - active.received_ns
-        return predict_image(*args, **kwargs)
+        return predict_with_model(*args, **kwargs)
 
     def measure_features(*args, **kwargs):
         started = perf_counter_ns()
@@ -88,11 +88,10 @@ def benchmark(model_path: Path, images: list[Path], requests: int, classes: int)
 
     def load_model(*args, **kwargs):
         started = perf_counter_ns()
-        artifact = load(*args, **kwargs)
+        model = load(*args, **kwargs)
         if active is not None:
             active.model_load_ns += perf_counter_ns() - started
             active.model_loads += 1
-        model = artifact["model"]
         predict_proba = WeakMethod(model.predict_proba)
 
         def measure_probabilities(*args, **kwargs):
@@ -104,7 +103,7 @@ def benchmark(model_path: Path, images: list[Path], requests: int, classes: int)
             return values
 
         model.predict_proba = measure_probabilities
-        return artifact
+        return model
 
     def render(*args, **kwargs):
         table = dataframe(*args, **kwargs)
@@ -115,14 +114,18 @@ def benchmark(model_path: Path, images: list[Path], requests: int, classes: int)
     with (
         patch.dict(os.environ, {"PLANKTON_MODEL": str(model_path)}),
         patch.object(UploadedFile, "getvalue", receive),
-        patch.object(prediction, "predict_image", predict_with_preview_timing),
+        patch.object(prediction, "predict_with_model", predict_with_preview_timing),
         patch.object(prediction, "extract_features", measure_features),
-        patch.object(prediction.joblib, "load", load_model),
+        patch.object(prediction, "load_model", load_model),
         patch.object(st, "dataframe", render),
     ):
+        st.cache_resource.clear()
+        active = RequestTiming()
         started = perf_counter_ns()
         app = AppTest.from_file(APP, default_timeout=120).run()
         startup_ms = (perf_counter_ns() - started) / 1e6
+        startup_model_load_ms = active.model_load_ns / 1e6
+        active = None
         if app.exception or app.error or len(app.file_uploader) != 1:
             raise RuntimeError(f"Streamlit startup failed: {app.exception or app.error}")
 
@@ -160,6 +163,7 @@ def benchmark(model_path: Path, images: list[Path], requests: int, classes: int)
             for path, upload in zip(images, uploads, strict=True)
         ],
         "cold_streamlit_startup_ms": startup_ms,
+        "startup_model_load_ms": startup_model_load_ms,
         "first_prediction": rows[0],
         "warm_summary": summary,
         "warm_model_loads": sum(row["model_loads"] for row in warm),
