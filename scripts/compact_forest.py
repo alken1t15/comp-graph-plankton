@@ -21,6 +21,16 @@ class CompactForest:
             self.offsets = data["offsets"]
             self.indices = data["indices"]
             self.weights = data["weights"]
+            self.prior_weight = float(data["prior_weight"]) if "prior_weight" in data else 0.0
+            self.prior = data["prior"] if self.prior_weight else None
+            if self.prior is not None and (
+                not 0 < self.prior_weight < 1
+                or self.prior.shape != self.classes_.shape
+                or not np.isfinite(self.prior).all()
+                or (self.prior < 0).any()
+                or not np.isclose(self.prior.sum(), 1)
+            ):
+                raise ValueError("Invalid class prior")
 
     def predict_proba(self, rows):
         result = np.zeros((len(rows), len(self.classes_)))
@@ -37,6 +47,8 @@ class CompactForest:
                 start, stop = self.offsets[node:node + 2]
                 output[self.indices[start:stop]] += self.weights[start:stop]
             output /= len(nodes)
+        if self.prior is not None:
+            return (1 - self.prior_weight) * result + self.prior_weight * self.prior
         return result
 
 
