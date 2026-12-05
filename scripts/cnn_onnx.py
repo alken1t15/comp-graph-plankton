@@ -15,7 +15,12 @@ class OnnxPlankton:
         options = ort.SessionOptions()
         options.intra_op_num_threads = 2
         self.session = ort.InferenceSession(str(path), sess_options=options, providers=["CPUExecutionProvider"])
-        self.classes = json.loads(self.session.get_modelmeta().custom_metadata_map["plankton_classes"])
+        metadata = self.session.get_modelmeta().custom_metadata_map
+        self.classes = json.loads(metadata["plankton_classes"])
+        self.views = int(metadata.get("plankton_views", "4"))
+        self.temperature = float(metadata.get("plankton_temperature", "1"))
+        if self.views not in (4, 8) or not np.isfinite(self.temperature) or self.temperature <= 0:
+            raise ValueError("Invalid CNN inference configuration")
 
     def predict_source(self, source) -> dict[str, float]:
         with Image.open(source) as raw:
@@ -24,11 +29,21 @@ class OnnxPlankton:
         return {name: float(value) for name, value in zip(self.classes, probabilities, strict=True)}
 
     def predict_arrays(self, images: np.ndarray, sizes: np.ndarray) -> np.ndarray:
-        views = np.concatenate([np.rot90(images, k, axes=(2, 3)) for k in range(4)]).astype(np.float32) / 255
-        logits, = self.session.run(None, {"images": views, "sizes": np.tile(sizes, (4, 1))})
-        weights = np.exp(logits - logits.max(axis=1, keepdims=True))
-        probabilities = weights / weights.sum(axis=1, keepdims=True)
-        return probabilities.reshape(4, len(images), len(self.classes)).mean(axis=0)
+        return average_probabilities(self.predict_logits(images, sizes, self.views), self.temperature)
+
+    def predict_logits(self, images: np.ndarray, sizes: np.ndarray, count: int) -> np.ndarray:
+        rotations = [np.rot90(images, k, axes=(2, 3)) for k in range(4)]
+        if count == 8:
+            rotations += [np.flip(view, axis=3) for view in rotations]
+        views = np.concatenate(rotations).astype(np.float32) / 255
+        logits, = self.session.run(None, {"images": views, "sizes": np.tile(sizes, (count, 1))})
+        return logits.reshape(count, len(images), len(self.classes))
+
+
+def average_probabilities(logits: np.ndarray, temperature: float) -> np.ndarray:
+    scaled = logits / temperature
+    weights = np.exp(scaled - scaled.max(axis=2, keepdims=True))
+    return (weights / weights.sum(axis=2, keepdims=True)).mean(axis=0)
 
 
 def export(checkpoint: Path, destination: Path) -> None:
