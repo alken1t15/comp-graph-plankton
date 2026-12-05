@@ -5,12 +5,17 @@ from pathlib import Path
 from PIL import Image, ImageOps, UnidentifiedImageError
 import streamlit as st
 
-from scripts.predict_image import predict_image
+from scripts.predict_image import load_model, predict_with_model
 
 
 ROOT = Path(__file__).resolve().parent
 DEMO_MODEL = ROOT / "artifacts/image_forest/random_forest.joblib"
 DEMO_IMAGE = ROOT / "data/fixture/raw/test/competition_001.jpg"
+
+
+@st.cache_resource(max_entries=1, show_spinner="Загружаю модель…")
+def cached_model(path: Path, file_version: tuple[int, ...]):
+    return load_model(path)
 
 
 def main() -> None:
@@ -24,6 +29,15 @@ def main() -> None:
         return
     if not configured_model:
         st.info("Демонстрационная модель обучена на синтетических изображениях.")
+
+    try:
+        model_path = model_path.resolve()
+        stat = model_path.stat()
+        file_version = (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+        model = cached_model(model_path, file_version)
+    except (OSError, EOFError, ValueError, KeyError):
+        st.error("Не удалось загрузить модель. Проверьте файл и его схему признаков.")
+        return
 
     upload = st.file_uploader("Загрузите изображение", type=["jpg", "jpeg", "png"])
     if upload is not None:
@@ -44,7 +58,7 @@ def main() -> None:
         return
 
     try:
-        probabilities = predict_image(model_path, BytesIO(image_bytes))
+        probabilities = predict_with_model(model, BytesIO(image_bytes))
     except (OSError, ValueError, KeyError):
         st.error("Не удалось получить прогноз. Проверьте файл модели и её схему признаков.")
         return
