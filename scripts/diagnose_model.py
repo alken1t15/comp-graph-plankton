@@ -20,12 +20,12 @@ FEATURE_GROUPS = {
 }
 
 
-def load_inputs(manifest: Path, features: Path):
+def load_inputs(manifest: Path, features: Path, selected_splits=("train", "validation")):
     with manifest.open(newline="", encoding="utf-8-sig") as file:
         labels = {
             row["image_id"]: (row["split"], row["label"])
             for row in csv.DictReader(file)
-            if row["split"] in {"train", "validation"}
+            if row["split"] in selected_splits
         }
     with features.open(newline="", encoding="utf-8-sig") as file:
         pairs = [
@@ -34,7 +34,7 @@ def load_inputs(manifest: Path, features: Path):
             if row["image_id"] in labels
         ]
     if len(pairs) != len(labels) or {key for key, _ in pairs} != labels.keys():
-        raise ValueError("Missing or repeated feature rows for train or validation")
+        raise ValueError("Missing or repeated feature rows for selected splits")
     groups = {}
     group_ids = [groups.setdefault(values, len(groups)) for _, values in pairs]
     matrix = np.asarray([[float(value) if value else np.nan for value in values] for _, values in pairs])
