@@ -47,7 +47,7 @@ def run(model_path: Path, manifest: Path, archive_path: Path, output: Path, seed
             prepared = []
             for row in batch:
                 with archive.open(row["path"]) as contents, Image.open(contents) as image:
-                    prepared.append(prepare_image(image))
+                    prepared.append(prepare_image(image, model.input_size))
             images, sizes = (np.stack(items) for items in zip(*prepared))
             batches.append(model.predict_logits(images, sizes, 8))
     logits = np.concatenate(batches, axis=1)

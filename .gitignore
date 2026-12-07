@@ -5,3 +5,5 @@ data/
 artifacts/
 .env
 kaggle.json
+web/node_modules/
+web/dist/

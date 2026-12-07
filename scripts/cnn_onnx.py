@@ -19,12 +19,13 @@ class OnnxPlankton:
         self.classes = json.loads(metadata["plankton_classes"])
         self.views = int(metadata.get("plankton_views", "4"))
         self.temperature = float(metadata.get("plankton_temperature", "1"))
+        self.input_size = int(metadata.get("plankton_input_size", SIZE))
         if self.views not in (4, 8) or not np.isfinite(self.temperature) or self.temperature <= 0:
             raise ValueError("Invalid CNN inference configuration")
 
     def predict_source(self, source) -> dict[str, float]:
         with Image.open(source) as raw:
-            image, sizes = prepare_image(raw)
+            image, sizes = prepare_image(raw, self.input_size)
         probabilities = self.predict_arrays(image[None], sizes[None])[0]
         return {name: float(value) for name, value in zip(self.classes, probabilities, strict=True)}
 
@@ -53,17 +54,21 @@ def export(checkpoint: Path, destination: Path) -> None:
     from scripts.train_cnn import PlanktonNet
 
     artifact = torch.load(checkpoint, map_location="cpu", weights_only=True)
-    model = PlanktonNet(len(artifact["classes"]))
+    model = PlanktonNet(len(artifact["classes"]), artifact.get("spatial_pool", False))
     model.load_state_dict(artifact["weights"])
     model.eval()
+    side = artifact.get("input_size", SIZE)
     torch.onnx.export(
-        model, (torch.zeros(4, 1, SIZE, SIZE), torch.zeros(4, 2)),
+        model, (torch.zeros(4, 1, side, side), torch.zeros(4, 2)),
         destination, input_names=["images", "sizes"], output_names=["logits"],
         dynamic_axes={"images": {0: "batch"}, "sizes": {0: "batch"}, "logits": {0: "batch"}},
         opset_version=17, dynamo=False,
     )
     graph = onnx.load(destination)
-    onnx.helper.set_model_props(graph, {"plankton_classes": json.dumps(artifact["classes"])})
+    onnx.helper.set_model_props(graph, {
+        "plankton_classes": json.dumps(artifact["classes"]),
+        "plankton_input_size": str(side),
+    })
     onnx.checker.check_model(graph)
     onnx.save(graph, destination)
 

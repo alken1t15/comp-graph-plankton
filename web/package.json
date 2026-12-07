@@ -1,0 +1,18 @@
+{
+  "name": "plankton-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "5.2.8",
+    "glisse": "1.0.2",
+    "lucide-react": "0.511.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "vite": "^6.4.0"
+  }
+}
