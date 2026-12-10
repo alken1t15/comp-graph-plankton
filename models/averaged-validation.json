@@ -1,0 +1,7 @@
+{
+  "split": "validation",
+  "images": 4545,
+  "onnx_sha256": "32e3a000d3821166f6a7a3669feccf0d96b60bdba073f7ca58fbfe70f64192c3",
+  "log_loss": 0.7533087134361267,
+  "accuracy": 0.7614961496149615
+}
