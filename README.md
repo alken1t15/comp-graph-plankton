@@ -2,7 +2,7 @@
 
 Веб-приложение распознаёт объекты на микроскопических снимках из соревнования [Kaggle National Data Science Bowl](https://www.kaggle.com/competitions/datasciencebowl). Загрузите JPEG или PNG, чтобы увидеть пять наиболее вероятных категорий и полное распределение по 121 классу с поиском по русским названиям.
 
-[Презентация защиты · 31 слайд](docs/defense/Plankton-defense-v8.pptx) · [Результаты экспериментов](docs/results.md) · [Воспроизведение](docs/reproduction.md)
+[Презентация защиты · 31 слайд](docs/defense/Plankton-defense-v8.pptx) · [Результаты экспериментов](docs/results.md) · [Воспроизведение](docs/reproduction.md) · [Доска проекта](https://github.com/users/alken1t15/projects/3/views/1)
 
 ## Быстрый запуск
 
